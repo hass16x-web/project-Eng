@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ar">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Writing Lab — Keywords (Responsive)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body dir="rtl" data-theme="light">
+  <header class="site-header">
+    <div class="left">
+      <button id="langBtn" class="small-btn">English</button>
+      <button id="themeBtn" class="small-btn" aria-label="toggle theme">🌙</button>
+      <label class="cloud-switch"><input type="checkbox" id="cloudToggle" /> Cloud</label>
+      <label style="margin-left:8px;"><input type="checkbox" id="saveLocalToggle" checked /> حفظ محلياً</label>
+    </div>
+    <h1 id="title">مُختبر الكتابة — الكلمات المفتاحية</h1>
+    <div class="right controls">
+      <button id="fontDec" class="small-btn" aria-label="decrease font">A-</button>
+      <button id="fontInc" class="small-btn" aria-label="increase font">A+</button>
+      <button id="fontReset" class="small-btn" aria-label="reset font">A</button>
+      <div id="modeInfo" class="mode-info"></div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Teacher Panel -->
+    <section class="panel" id="teacherPanel">
+      <h2 id="teacherTitle">لوحة المدرّس</h2>
+
+      <label for="keywordsInput" id="kwLabel">إدخال كلمات مفصولة بفواصل (أسماء، تواريخ، أرقام...):</label>
+      <textarea id="keywordsInput" placeholder="مثال: innovation, university, 2025-09-20, 42"></textarea>
+
+      <div class="row">
+        <label>نوع المطلوب</label>
+        <select id="promptType">
+          <option value="قصة">قصة</option>
+          <option value="مقال">مقال</option>
+          <option value="وصف">وصف</option>
+        </select>
+
+        <label>الزمن بالدقائق</label>
+        <input id="durationMinutes" type="number" min="1" value="30" />
+      </div>
+
+      <div class="row">
+        <label>عدد الكلمات المطلوب (تقريباً)</label>
+        <input id="targetWords" type="text" placeholder="مثال: 250-350" />
+        <label>اختار عدد كلمات المهمة</label>
+        <select id="numKeywords">
+          <option value="all">كل الكلمات</option>
+          <option value="3">3 كلمات</option>
+          <option value="5">5 كلمات</option>
+        </select>
+      </div>
+
+      <hr />
+
+      <h3>قواعد الاختبار (شغّل/أطفئ حسب الرغبة)</h3>
+      <div class="rules">
+        <label><input type="checkbox" id="ruleDisablePaste" /> منع اللصق داخل مربع النص</label>
+        <label><input type="checkbox" id="ruleDisableCopy" /> منع النسخ من مربع النص</label>
+        <label><input type="checkbox" id="ruleDisableRightClick" /> تعطيل زر الفأرة الأيمن</label>
+      </div>
+
+      <hr />
+
+      <h3>القاموس (اضف/عدّل معاني)</h3>
+      <p class="hint">اكتب كل مدخل في سطر: كلمة:معنى بالعربي:اشباه (مفصولين بفواصل)</p>
+      <textarea id="glossaryInput" placeholder="innovation:ابتكار:ابداع,تجديد"></textarea>
+
+      <div class="row">
+        <button id="saveSettings">حفظ الإعداد/توليد مهمة</button>
+        <button id="resetAll" class="danger">إعادة ضبط</button>
+      </div>
+
+      <hr />
+
+      <h3>التقييم — اختَر الطريقة</h3>
+      <p id="evalExplanation" class="explain"></p>
+      <div class="row">
+        <label><input type="radio" name="evalMode" value="auto" checked /> تقييم آلي (إدراج الكلمات)</label>
+        <label><input type="radio" name="evalMode" value="manual" /> تقييم يدوي (أدخل درجات)</label>
+      </div>
+
+      <div id="manualInputs" style="display:none;">
+        <label>درجة اللغة (0-100)</label>
+        <input id="manualLang" type="number" min="0" max="100" value="80" />
+        <label>درجة الترابط/المحتوى (0-100)</label>
+        <input id="manualCoh" type="number" min="0" max="100" value="80" />
+        <label>وزن: إدراج الكلمات | لغة | ترابط (مجموع =100)</label>
+        <input id="wKeywords" type="number" min="0" max="100" value="40" /> /
+        <input id="wLang" type="number" min="0" max="100" value="40" /> /
+        <input id="wCoh" type="number" min="0" max="100" value="20" />
+      </div>
+
+    </section>
+
+    <!-- Student Panel -->
+    <section class="panel" id="studentPanel">
+      <h2 id="studentTitle">واجهة الطالب</h2>
+
+      <div class="taskCard">
+        <div class="timerRow">
+          <div class="progress-bar" aria-hidden="true">
+            <div id="timeProgress" class="progress"></div>
+          </div>
+          <div id="timerBox" class="timerBox">00:00</div>
+        </div>
+
+        <p id="taskText">لا توجد مهمة. اطلب من المدرّس توليد مهمة.</p>
+
+        <div id="keywordList" class="keywordList" aria-live="polite"></div>
+
+        <textarea id="studentEssay" placeholder="اكتب هنا..." rows="10"></textarea>
+
+        <div class="row between">
+          <span id="wordCount">عدد الكلمات: 0</span>
+          <div>
+            <button id="askAI" class="small">اسأل المساعد (AI)</button>
+            <button id="checkButton">التحقق من الكلمات</button>
+            <button id="endBtn" class="primary">إنهاء الاختبار</button>
+          </div>
+        </div>
+
+        <div id="aiBox" style="margin-top:8px;display:none;">
+          <input id="aiQuestion" placeholder="اسأل المساعد سؤالاً بالعربية أو الإنجليزية..." />
+          <button id="aiSend" class="small">Send</button>
+          <div id="aiResponse" class="aiResponse" aria-live="polite"></div>
+        </div>
+
+        <div id="finalReport" class="report" style="display:none;"></div>
+        <div id="sampleAnswerBox" class="sampleBox" style="display:none;"></div>
+
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Modal for glossary -->
+  <div id="glossaryModal" class="modal" style="display:none;">
+    <div class="modal-content">
+      <button id="closeModal" class="close">×</button>
+      <h3 id="glossTitle">معنى الكلمة</h3>
+      <p id="glossBody"></p>
+    </div>
+  </div>
+
+  <footer>
+    <small id="footerText">نسخة محلية — بدون تخزين سحابي افتراضي. يمكنك تفعيل Cloud من القائمة.</small>
+  </footer>
+
+  <!-- Firebase (optional) -->
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+
+  <script src="app.js"></script>
+</body>
+</html>
